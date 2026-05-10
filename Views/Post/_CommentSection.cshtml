@@ -1,0 +1,153 @@
+﻿@model LinkUp.Models.ViewModels.PostViewModel
+
+<div class="comment-input-wrap">
+    <div class="comment-input-avatar">
+        <!-- current user avatar placeholder -->
+        <span>U</span>
+    </div>
+    <div class="comment-input-box">
+        <textarea id="commentInput_@Model.Id"
+                  class="comment-input"
+                  placeholder="Write a comment..."
+                  rows="1"
+                  onkeydown="handleCommentKey(event, @Model.Id)"></textarea>
+        <button class="comment-send-btn"
+                onclick="submitComment(@Model.Id, null)">
+            ➤
+        </button>
+    </div>
+</div>
+
+<div class="comments-list" id="commentsList_@Model.Id">
+    @foreach (var comment in Model.Comments)
+    {
+        <div class="comment-item" id="comment_@comment.Id">
+            <div class="comment-avatar">
+                @if (!string.IsNullOrEmpty(comment.AuthorProfilePicture))
+                {
+                    <img src="~/uploads/profile-pictures/@comment.AuthorProfilePicture"
+                         alt="@comment.AuthorName" />
+                }
+                else
+                {
+                    <span>@comment.AuthorName[0]</span>
+                }
+            </div>
+            <div class="comment-body">
+                <div class="comment-bubble" id="commentBubble_@comment.Id">
+                    <a asp-controller="Profile" asp-action="Index"
+                       asp-route-id="@comment.AuthorId" class="comment-author">
+                        @comment.AuthorName
+                    </a>
+                    <p class="comment-text" id="commentText_@comment.Id">@comment.Content</p>
+                    @if (comment.IsEdited)
+                    {
+                        <span class="comment-edited">edited</span>
+                    }
+                </div>
+                <div class="comment-meta">
+                    <span class="comment-time"
+                          data-time="@comment.CreatedAt.ToString("o")">
+                        @comment.CreatedAt.ToString("MMM dd")
+                    </span>
+                    <button class="comment-action-link"
+                            onclick="showReplyInput(@comment.Id, @Model.Id)">
+                        Reply
+                    </button>
+                    @if (comment.IsOwnComment)
+                    {
+                        <button class="comment-action-link"
+                                onclick="editComment(@comment.Id)">
+                            Edit
+                        </button>
+                    }
+                    @if (comment.IsOwnComment || comment.IsPostOwner)
+                    {
+                        <button class="comment-action-link danger"
+                                onclick="deleteComment(@comment.Id, @Model.Id)">
+                            Delete
+                        </button>
+                    }
+                </div>
+
+                <!-- Reply Input -->
+                <div class="reply-input-wrap" id="replyInput_@comment.Id" style="display:none">
+                    <textarea class="comment-input sm"
+                          id="replyText_@comment.Id"
+                          placeholder="Write a reply..."
+                          rows="1"
+                          onkeydown="handleReplyKey(event, @Model.Id, @comment.Id)">
+                    </textarea>
+                    <button class="comment-send-btn sm"
+                            onclick="submitComment(@Model.Id, @comment.Id)">
+                        ➤
+                    </button>
+                </div>
+
+                <!-- Replies -->
+                @if (comment.ReplyCount > 0)
+                {
+                    <button class="view-replies-btn"
+                            id="viewRepliesBtn_@comment.Id"
+                            onclick="toggleReplies(@comment.Id)">
+                        ↩ View @comment.ReplyCount repl@(comment.ReplyCount == 1 ? "y" : "ies")
+                    </button>
+                }
+
+                <div class="replies-list" id="replies_@comment.Id"
+                     style="display:none">
+                    @foreach (var reply in comment.Replies)
+                    {
+                        <div class="comment-item reply-item" id="comment_@reply.Id">
+                            <div class="comment-avatar sm">
+                                @if (!string.IsNullOrEmpty(reply.AuthorProfilePicture))
+                                {
+                                    <img src="~/uploads/profile-pictures/@reply.AuthorProfilePicture"
+                                         alt="@reply.AuthorName" />
+                                }
+                                else
+                                {
+                                    <span>@reply.AuthorName[0]</span>
+                                }
+                            </div>
+                            <div class="comment-body">
+                                <div class="comment-bubble" id="commentBubble_@reply.Id">
+                                    <a asp-controller="Profile" asp-action="Index"
+                                       asp-route-id="@reply.AuthorId" class="comment-author">
+                                        @reply.AuthorName
+                                    </a>
+                                    <p class="comment-text"
+                                       id="commentText_@reply.Id">@reply.Content</p>
+                                    @if (reply.IsEdited)
+                                    {
+                                        <span class="comment-edited">edited</span>
+                                    }
+                                </div>
+                                <div class="comment-meta">
+                                    <span class="comment-time"
+                                          data-time="@reply.CreatedAt.ToString("o")">
+                                        @reply.CreatedAt.ToString("MMM dd")
+                                    </span>
+                                    @if (reply.IsOwnComment)
+                                    {
+                                        <button class="comment-action-link"
+                                                onclick="editComment(@reply.Id)">
+                                            Edit
+                                        </button>
+                                    }
+                                    @if (reply.IsOwnComment || reply.IsPostOwner)
+                                    {
+                                        <button class="comment-action-link danger"
+                                                onclick="deleteComment(@reply.Id, @Model.Id)">
+                                            Delete
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

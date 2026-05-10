@@ -1,0 +1,170 @@
+﻿@{
+    ViewData["Title"] = "Call";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.CallType == "video" ? "Video Call" : "Audio Call" - LinkUp</title>
+    <link rel="stylesheet" href="~/css/call.css" />
+</head>
+<body class="call-body">
+
+    <div class="call-container" id="callContainer">
+
+        <!-- Incoming Call Overlay -->
+        <div class="incoming-overlay" id="incomingOverlay" style="display:none">
+            <div class="incoming-card">
+                <div class="incoming-avatar">
+                    @if (!string.IsNullOrEmpty(ViewBag.FriendAvatar as string))
+                    {
+                        <img src="~/uploads/profile-pictures/@ViewBag.FriendAvatar" alt="@ViewBag.FriendName" />
+                    }
+                    else
+                    {
+                        <span>@(ViewBag.FriendName?.ToString()?[0] ?? 'U')</span>
+                    }
+                </div>
+                <h3 id="incomingCallerName">@ViewBag.FriendName</h3>
+                <p class="incoming-type" id="incomingCallType">Incoming call...</p>
+                <div class="incoming-actions">
+                    <button class="btn-call-accept" id="btnAccept" onclick="acceptCall()">
+                        <span>📞</span>
+                        <small>Accept</small>
+                    </button>
+                    <button class="btn-call-reject" onclick="rejectCall()">
+                        <span>📵</span>
+                        <small>Decline</small>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calling Overlay (outgoing) -->
+        <div class="calling-overlay" id="callingOverlay" style="display:none">
+            <div class="calling-card">
+                <div class="calling-avatar pulse">
+                    @if (!string.IsNullOrEmpty(ViewBag.FriendAvatar as string))
+                    {
+                        <img src="~/uploads/profile-pictures/@ViewBag.FriendAvatar" alt="@ViewBag.FriendName" />
+                    }
+                    else
+                    {
+                        <span>@(ViewBag.FriendName?.ToString()?[0] ?? 'U')</span>
+                    }
+                </div>
+                <h3>@ViewBag.FriendName</h3>
+                <p class="calling-status">Calling...</p>
+                <button class="btn-call-end-sm" onclick="cancelCall()">
+                    📵 Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Video Area -->
+        <div class="video-area" id="videoArea">
+            <!-- Remote Video (large) -->
+            <div class="remote-video-wrap" id="remoteVideoWrap">
+                <video id="remoteVideo" autoplay playsinline></video>
+                <div class="remote-avatar-fallback" id="remoteAvatarFallback">
+                    @if (!string.IsNullOrEmpty(ViewBag.FriendAvatar as string))
+                    {
+                        <img src="~/uploads/profile-pictures/@ViewBag.FriendAvatar" alt="@ViewBag.FriendName" />
+                    }
+                    else
+                    {
+                        <div class="avatar-initials">
+                            @(ViewBag.FriendName?.ToString()?[0] ?? 'U')
+                        </div>
+                    }
+                    <p id="remoteUserName">@ViewBag.FriendName</p>
+                </div>
+                <div class="remote-muted-badge" id="remoteMutedBadge" style="display:none">
+                    🔇 Muted
+                </div>
+            </div>
+
+            <!-- Local Video (small, picture-in-picture) -->
+            <div class="local-video-wrap" id="localVideoWrap">
+                <video id="localVideo" autoplay muted playsinline></video>
+                <div class="local-avatar-fallback" id="localAvatarFallback" style="display:none">
+                    @if (!string.IsNullOrEmpty(ViewBag.CurrentUserAvatar as string))
+                    {
+                        <img src="~/uploads/profile-pictures/@ViewBag.CurrentUserAvatar" alt="You" />
+                    }
+                    else
+                    {
+                        <div class="avatar-initials sm">You</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Call Info -->
+            <div class="call-info-bar">
+                <span class="call-friend-name">@ViewBag.FriendName</span>
+                <span class="call-timer" id="callTimer">00:00</span>
+            </div>
+        </div>
+
+        <!-- Start Call Buttons (before call) -->
+        <div class="pre-call-area" id="preCallArea">
+            <div class="pre-call-card">
+                <div class="pre-call-avatar">
+                    @if (!string.IsNullOrEmpty(ViewBag.FriendAvatar as string))
+                    {
+                        <img src="~/uploads/profile-pictures/@ViewBag.FriendAvatar" alt="@ViewBag.FriendName" />
+                    }
+                    else
+                    {
+                        <div class="avatar-initials lg">
+                            @(ViewBag.FriendName?.ToString()?[0] ?? 'U')
+                        </div>
+                    }
+                </div>
+                <h2>@ViewBag.FriendName</h2>
+                <p class="pre-call-sub">Start a call</p>
+                <div class="pre-call-btns">
+                    <button class="btn-start-call video" onclick="startCall('video')">
+                        📹 Video Call
+                    </button>
+                    <button class="btn-start-call audio" onclick="startCall('audio')">
+                        📞 Audio Call
+                    </button>
+                </div>
+                <a href="javascript:history.back()" class="btn-back-link">← Go Back</a>
+            </div>
+        </div>
+
+        <!-- Call Controls -->
+        <div class="call-controls" id="callControls" style="display:none">
+            <button class="ctrl-btn" id="btnMute" onclick="toggleMute()" title="Mute">
+                <span id="muteIcon">🎤</span>
+            </button>
+            <button class="ctrl-btn" id="btnVideo" onclick="toggleVideo()" title="Camera">
+                <span id="videoIcon">📹</span>
+            </button>
+            <button class="ctrl-btn" id="btnSpeaker" onclick="toggleSpeaker()" title="Speaker">
+                <span>🔊</span>
+            </button>
+            <button class="ctrl-btn end" onclick="endCall()" title="End Call">
+                <span>📵</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const currentUserId = "@ViewBag.CurrentUserId";
+        const currentUserName = "@ViewBag.CurrentUserName";
+        const currentUserAvatar = "@ViewBag.CurrentUserAvatar";
+        const friendId = "@ViewBag.FriendId";
+        const friendName = "@ViewBag.FriendName";
+        const initialCallType = "@ViewBag.CallType";
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="~/js/call.js"></script>
+
+</body>
+</html>

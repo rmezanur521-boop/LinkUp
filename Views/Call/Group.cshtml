@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Group Call";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Group Call - @ViewBag.GroupName</title>
+    <link rel="stylesheet" href="~/css/call.css" />
+</head>
+<body class="call-body">
+
+    <div class="call-container group-call-container" id="callContainer">
+
+        <!-- Incoming Group Call Overlay -->
+        <div class="incoming-overlay" id="incomingOverlay" style="display:none">
+            <div class="incoming-card">
+                <div class="incoming-avatar group-avatar-call">
+                    <span>#</span>
+                </div>
+                <h3 id="incomingCallerName">Group Call</h3>
+                <p class="incoming-type" id="incomingGroupName">@ViewBag.GroupName</p>
+                <p class="incoming-sub" id="incomingCallTypeBadge">Incoming group call...</p>
+                <div class="incoming-actions">
+                    <button class="btn-call-accept" onclick="joinGroupCall()">
+                        <span>📞</span>
+                        <small>Join</small>
+                    </button>
+                    <button class="btn-call-reject" onclick="declineGroupCall()">
+                        <span>📵</span>
+                        <small>Decline</small>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Group Call Header -->
+        <div class="group-call-header">
+            <div class="group-call-title">
+                <span class="group-call-icon">#</span>
+                <div>
+                    <h3>@ViewBag.GroupName</h3>
+                    <span class="call-timer" id="callTimer">00:00</span>
+                </div>
+            </div>
+            <div class="group-call-header-actions">
+                <span class="participant-count" id="participantCount">0 participants</span>
+            </div>
+        </div>
+
+        <!-- Participants Grid -->
+        <div class="participants-grid" id="participantsGrid">
+            <!-- Local participant -->
+            <div class="participant-tile" id="tile_local">
+                <video id="localVideo" autoplay muted playsinline class="participant-video"></video>
+                <div class="participant-video-off" id="localVideoOff" style="display:none">
+                    <div class="avatar-initials lg">
+                        @(ViewBag.CurrentUserName?.ToString()?[0] ?? 'U')
+                    </div>
+                </div>
+                <div class="participant-info">
+                    <span class="participant-name">You</span>
+                    <span class="participant-mute-icon" id="localMuteIcon" style="display:none">🔇</span>
+                </div>
+            </div>
+            <!-- Remote participants added dynamically -->
+        </div>
+
+        <!-- Pre-call Area -->
+        <div class="pre-call-area group-pre-call" id="preCallArea">
+            <div class="pre-call-card">
+                <div class="group-call-icon-lg">#</div>
+                <h2>@ViewBag.GroupName</h2>
+                <p class="pre-call-sub">Start a group call</p>
+                <div class="pre-call-btns">
+                    <button class="btn-start-call video"
+                            onclick="startGroupCall('video')">
+                        📹 Video Call
+                    </button>
+                    <button class="btn-start-call audio"
+                            onclick="startGroupCall('audio')">
+                        📞 Audio Call
+                    </button>
+                </div>
+                <a href="javascript:history.back()" class="btn-back-link">← Go Back</a>
+            </div>
+        </div>
+
+        <!-- Call Controls -->
+        <div class="call-controls" id="callControls" style="display:none">
+            <button class="ctrl-btn" id="btnMute" onclick="toggleMute()" title="Mute">
+                <span id="muteIcon">🎤</span>
+            </button>
+            <button class="ctrl-btn" id="btnVideo" onclick="toggleVideo()" title="Camera">
+                <span id="videoIcon">📹</span>
+            </button>
+            <button class="ctrl-btn" id="btnSpeaker" onclick="toggleSpeaker()" title="Speaker">
+                <span>🔊</span>
+            </button>
+            <button class="ctrl-btn end" onclick="leaveGroupCall()" title="Leave">
+                <span>📵</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const currentUserId = "@ViewBag.CurrentUserId";
+        const currentUserName = "@ViewBag.CurrentUserName";
+        const currentUserAvatar = "@ViewBag.CurrentUserAvatar";
+        const groupId = @ViewBag.GroupId;
+        const groupName = "@ViewBag.GroupName";
+        const memberIds = @Html.Raw(ViewBag.MemberIds);
+        const memberNames = @Html.Raw(ViewBag.MemberNames);
+        const memberAvatars = @Html.Raw(ViewBag.MemberAvatars);
+        const initialCallType = "@ViewBag.CallType";
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script src="~/js/groupCall.js"></script>
+
+</body>
+</html>

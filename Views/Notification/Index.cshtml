@@ -1,0 +1,69 @@
+﻿@model LinkUp.Models.ViewModels.NotificationIndexViewModel
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="notifications-page">
+    <div class="section-card">
+        <div class="section-header">
+            <h2 class="edit-title" style="margin-bottom:0">Notifications</h2>
+            @if (Model.UnreadCount > 0)
+            {
+                <span class="badge">@Model.UnreadCount new</span>
+            }
+        </div>
+    </div>
+
+    @if (!Model.Notifications.Any())
+    {
+        <div class="section-card">
+            <div class="empty-state">
+                <span>🔔</span>
+                <p>No notifications yet</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="notif-list">
+            @foreach (var notif in Model.Notifications)
+            {
+                <div class="notif-item @(!notif.IsRead ? "unread" : "")"
+                     id="notif_@notif.Id">
+                    <div class="notif-avatar">
+                        @if (!string.IsNullOrEmpty(notif.SenderProfilePicture))
+                        {
+                            <img src="~/uploads/profile-pictures/@notif.SenderProfilePicture"
+                                 alt="@notif.SenderName" />
+                        }
+                        else
+                        {
+                            <span>@notif.SenderName[0]</span>
+                        }
+                        <span class="notif-type-icon">@notif.Emoji</span>
+                    </div>
+                    <div class="notif-body">
+                        <p class="notif-message">@notif.Message</p>
+                        <span class="notif-time"
+                              data-time="@notif.CreatedAt.ToString("o")">
+                            @notif.CreatedAt.ToString("MMM dd, yyyy HH:mm")
+                        </span>
+                    </div>
+                    @if (notif.PostId.HasValue)
+                    {
+                        <a asp-controller="Post" asp-action="Feed"
+                           class="notif-link-btn">View</a>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            initRelativeTimes();
+        });
+    </script>
+}

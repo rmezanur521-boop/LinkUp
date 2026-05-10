@@ -1,0 +1,209 @@
+﻿@model LinkUp.Models.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = $"{Model.FirstName} {Model.LastName}";
+    var isOwnProfile = Model.Id == ViewContext.HttpContext.User
+        .FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<div class="profile-layout">
+    <!-- Profile Card -->
+    <div class="profile-card">
+        <div class="profile-cover"></div>
+        <div class="profile-body">
+            <div class="profile-avatar-wrap">
+                @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+                {
+                    <img src="~/uploads/profile-pictures/@Model.ProfilePicture"
+                         class="profile-avatar" alt="Avatar" />
+                }
+                else
+                {
+                    <div class="profile-avatar-placeholder">
+                        @Model.FirstName[0]@Model.LastName[0]
+                    </div>
+                }
+            </div>
+
+            <div class="profile-info">
+                <h1 class="profile-name">@Model.FirstName @Model.LastName</h1>
+                <p class="profile-email">@Model.Email</p>
+
+                @if (!string.IsNullOrEmpty(Model.Bio))
+                {
+                    <p class="profile-bio">@Model.Bio</p>
+                }
+
+                <!-- Stats Row -->
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <span class="stat-number">@Model.TotalPosts</span>
+                        <span class="stat-label">Posts</span>
+                    </div>
+                    <div class="stat-item clickable" onclick="toggleFriendsList()">
+                        <span class="stat-number">@Model.TotalFriends</span>
+                        <span class="stat-label">Friends</span>
+                    </div>
+                </div>
+
+                <div class="profile-meta">
+                    @if (Model.DateOfBirth.HasValue)
+                    {
+                        <span class="meta-item">
+                            <i class="fa fa-birthday-cake" aria-hidden="true"></i>
+                            @Model.DateOfBirth.Value.ToString("MMMM dd, yyyy")
+                        </span>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Gender))
+                    {
+                        <span class="meta-item"><i class="fa fa-user" aria-hidden="true"></i>
+                            @Model.Gender</span>
+                    }
+                    <span class="meta-item">
+                        <i class="fa fa-calendar" aria-hidden="true"></i> 
+                        Joined @Model.CreatedAt.ToString("MMMM yyyy")
+                    </span>
+                </div>
+
+                <div class="profile-actions">
+                    @if (isOwnProfile)
+                    {
+                        <a asp-action="Edit" class="btn-edit">Edit Profile</a>
+                    }
+                    else if (Model.IsFriend)
+                    {
+                        <a asp-controller="Chat" asp-action="Conversation"
+                           asp-route-friendId="@Model.Id" class="btn-message">
+                            <i class="fa-brands fa-rocketchat"></i> Message
+                        </a>
+                        <form asp-controller="Friend" asp-action="Unfriend" method="post"
+                              style="display:inline">
+                            <input type="hidden" name="friendId" value="@Model.Id" />
+                            <button type="submit" class="btn-unfriend"
+                                    onclick="return confirm('Unfriend this person?')">
+                                Unfriend
+                            </button>
+                        </form>
+                        <span class="badge-friend">✓ Friends</span>
+                    }
+                    else if (Model.HasPendingRequest && !Model.RequestSentByMe)
+                    {
+                        <form asp-controller="Friend" asp-action="Accept" method="post"
+                              style="display:inline">
+                            <input type="hidden" name="requestId" value="@Model.FriendRequestId" />
+                            <button type="submit" class="btn-accept">Accept Request</button>
+                        </form>
+                        <form asp-controller="Friend" asp-action="Reject" method="post"
+                              style="display:inline">
+                            <input type="hidden" name="requestId" value="@Model.FriendRequestId" />
+                            <button type="submit" class="btn-reject">Reject</button>
+                        </form>
+                    }
+                    else if (Model.RequestSentByMe)
+                    {
+                        <span class="badge-pending">Request Sent</span>
+                    }
+                    else
+                    {
+                        <form asp-controller="Friend" asp-action="SendRequest" method="post">
+                            <input type="hidden" name="receiverId" value="@Model.Id" />
+                            <button type="submit" class="btn-add-friend">+ Add Friend</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Friends List Panel -->
+    @if (Model.Friends.Any())
+    {
+        <div class="friends-panel" id="friendsPanel" style="display:none">
+            <div class="section-card">
+                <div class="section-header">
+                    <h3 class="section-title" style="margin-bottom:0">
+                        Friends <span class="badge">@Model.TotalFriends</span>
+                    </h3>
+                    <button onclick="toggleFriendsList()" class="btn-cancel"
+                            style="padding:4px 12px">
+                        ✕ Close
+                    </button>
+                </div>
+                <div class="friends-grid" style="margin-top:16px">
+                    @foreach (var friend in Model.Friends)
+                    {
+                        <div class="friend-card">
+                            <a asp-controller="Profile" asp-action="Index"
+                               asp-route-id="@friend.Id">
+                                <div class="friend-avatar">
+                                    @if (!string.IsNullOrEmpty(friend.ProfilePicture))
+                                    {
+                                        <img src="~/uploads/profile-pictures/@friend.ProfilePicture"
+                                             alt="@friend.FullName" />
+                                    }
+                                    else
+                                    {
+                                        <span>@friend.FullName[0]</span>
+                                    }
+                                </div>
+                                <div class="friend-name">@friend.FullName</div>
+                            </a>
+                            @if (isOwnProfile)
+                            {
+                                <form asp-controller="Friend" asp-action="Unfriend" method="post">
+                                    <input type="hidden" name="friendId" value="@friend.Id" />
+                                    <button type="submit" class="btn-unfriend-sm"
+                                            onclick="return confirm('Unfriend?')">
+                                        Unfriend
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a asp-controller="Chat" asp-action="Conversation"
+                                   asp-route-friendId="@friend.Id" class="btn-chat-sm">
+                                    💬 Message
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- User Posts -->
+    <div class="profile-posts">
+        <h3 class="posts-heading">Posts</h3>
+        @if (!Model.Posts.Any())
+        {
+            <div class="section-card">
+                <div class="empty-state">
+                    <span>📝</span>
+                    <p>No posts yet</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var post in Model.Posts)
+            {
+                @await Html.PartialAsync("~/Views/Post/_PostCard.cshtml", post)
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/feed.js"></script>
+    <script>
+        function toggleFriendsList() {
+            const panel = document.getElementById('friendsPanel');
+            if (panel) {
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            initRelativeTimes();
+        });
+    </script>
+}

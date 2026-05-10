@@ -1,0 +1,102 @@
+﻿@model LinkUp.Models.ViewModels.FeedViewModel
+@{
+    ViewData["Title"] = "Feed";
+}
+
+<div class="feed-layout">
+    <div class="feed-main">
+
+        <!-- Create Post Box -->
+        <div class="create-post-card">
+            <form asp-controller="Post" asp-action="Create"
+                  method="post" enctype="multipart/form-data" id="createPostForm">
+                @Html.AntiForgeryToken()
+
+                <div class="create-post-top">
+                    <div class="create-post-avatar">
+                        @{
+                            var currentUserId = ViewContext.HttpContext.User
+                            .FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                        }
+                        <span>U</span>
+                    </div>
+                    <textarea name="Content"
+                              id="postContentInput"
+                              class="create-post-input"
+                              placeholder="What's on your mind?"
+                              rows="2"
+                              onfocus="expandPostBox()"></textarea>
+                </div>
+
+                <div class="create-post-expanded" id="postBoxExpanded" style="display:none">
+                    <div class="image-preview-wrap" id="imagePreviewWrap" style="display:none">
+                        <img id="imagePreview" src="" alt="Preview" />
+                        <button type="button" class="remove-image-btn"
+                                onclick="removeImagePreview()">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="create-post-divider"></div>
+
+                    <div class="create-post-actions">
+                        <div class="post-attach-options">
+                            <label class="btn-attach" for="ImageFile">
+                                🖼️ Photo / Video
+                            </label>
+                            <input type="file"
+                                   id="ImageFile"
+                                   name="ImageFile"
+                                   accept="image/*"
+                                   style="display:none"
+                                   onchange="previewPostImage(this)" />
+                        </div>
+                        <button type="submit" class="btn-post">Post</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Posts Feed -->
+        @if (!Model.Posts.Any())
+        {
+            <div class="empty-feed">
+                <span>🌟</span>
+                <h3>Your feed is empty</h3>
+                <p>Find friends and follow their updates</p>
+                <a asp-controller="Friend" asp-action="Search" class="btn-start">
+                    Find Friends
+                </a>
+            </div>
+        }
+        else
+        {
+            @foreach (var post in Model.Posts)
+            {
+                @await Html.PartialAsync("_PostCard", post)
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/feed.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            initRelativeTimes();
+
+            // Close post box when clicking outside
+            document.addEventListener('click', function (e) {
+                const card = document.querySelector('.create-post-card');
+                const expanded = document.getElementById('postBoxExpanded');
+                const input = document.getElementById('postContentInput');
+
+                if (card && !card.contains(e.target)) {
+                    if (input && !input.value.trim()) {
+                        if (expanded) expanded.style.display = 'none';
+                    }
+                }
+            });
+        });
+    </script>
+}

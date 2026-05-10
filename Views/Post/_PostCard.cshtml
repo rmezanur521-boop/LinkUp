@@ -1,0 +1,213 @@
+﻿@model LinkUp.Models.ViewModels.PostViewModel
+
+@{
+    var reactionEmojis = new Dictionary<string, string>
+    {
+        { "Like","👍" },{ "Love","❤️" },{ "Haha","😂" },
+        { "Wow","😮" },{ "Sad","😢" },{ "Angry","😡" }
+    };
+    var currentReactionEmoji = Model.CurrentUserReaction != null
+        ? reactionEmojis.GetValueOrDefault(Model.CurrentUserReaction, "👍")
+        : "👍";
+    var hasReacted = Model.CurrentUserReaction != null;
+}
+
+<div class="post-card" id="postCard_@Model.Id">
+
+    <!-- Post Header -->
+    <div class="post-header">
+        <a asp-controller="Profile" asp-action="Index"
+           asp-route-id="@Model.AuthorId" class="post-author-link">
+            <div class="post-author-avatar">
+                @if (!string.IsNullOrEmpty(Model.AuthorProfilePicture))
+                {
+                    <img src="~/uploads/profile-pictures/@Model.AuthorProfilePicture"
+                         alt="@Model.AuthorName" />
+                }
+                else
+                {
+                    <span>@Model.AuthorName[0]</span>
+                }
+            </div>
+            <div class="post-author-info">
+                <strong>@Model.AuthorName</strong>
+                <span class="post-time" data-time="@Model.CreatedAt.ToString("o")"
+                      title="@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")">
+                    @Model.CreatedAt.ToString("MMM dd, yyyy")
+                </span>
+                @if (Model.IsEdited)
+                {
+                    <span class="post-edited-badge">· edited</span>
+                }
+            </div>
+        </a>
+
+        <div class="post-header-right">
+            <!-- Friend Action -->
+            @if (Model.FriendStatus == LinkUp.Models.ViewModels.FriendStatusOnPost.None)
+            {
+                <form asp-controller="Friend" asp-action="SendRequest" method="post" style="display:inline">
+                    <input type="hidden" name="receiverId" value="@Model.AuthorId" />
+                    <button type="submit" class="btn-add-friend-sm">+ Add Friend</button>
+                </form>
+            }
+            else if (Model.FriendStatus == LinkUp.Models.ViewModels.FriendStatusOnPost.RequestSent)
+            {
+                <span class="badge-request-sent">Request Sent</span>
+            }
+            else if (Model.FriendStatus == LinkUp.Models.ViewModels.FriendStatusOnPost.Friend)
+            {
+                <span class="badge-friends-sm">✓ Friends</span>
+            }
+
+            <!-- Post Options (own post) -->
+            @if (Model.IsOwnPost)
+            {
+                <div class="post-options">
+                    <button class="btn-options" onclick="toggleOptions(@Model.Id)">⋯</button>
+                    <div class="options-dropdown" id="options_@Model.Id">
+                        <a asp-controller="Post" asp-action="Edit"
+                           asp-route-id="@Model.Id" class="option-item">
+                            ✏️ Edit Post
+                        </a>
+                        <form asp-controller="Post" asp-action="Delete" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="option-item danger"
+                                    onclick="return confirm('Delete this post?')">
+                                🗑️ Delete Post
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Shared post indicator -->
+    @if (Model.IsShared)
+    {
+        <div class="shared-indicator">🔁 Shared a post</div>
+    }
+
+    <!-- Post Content -->
+    @if (!string.IsNullOrEmpty(Model.Content))
+    {
+        <div class="post-content">@Model.Content</div>
+    }
+
+    <!-- Post Image -->
+    @if (!string.IsNullOrEmpty(Model.ImagePath))
+    {
+        <div class="post-image-wrap">
+            <img src="~/uploads/post-images/@Model.ImagePath"
+                 class="post-image" alt="Post image" />
+        </div>
+    }
+
+    <!-- Shared Post Embed -->
+    @if (Model.IsShared && Model.SharedFromPost != null)
+    {
+        <div class="shared-post-embed">
+            <div class="shared-post-header">
+                <div class="post-author-avatar sm">
+                    @if (!string.IsNullOrEmpty(Model.SharedFromPost.AuthorProfilePicture))
+                    {
+                        <img src="~/uploads/profile-pictures/@Model.SharedFromPost.AuthorProfilePicture"
+                             alt="@Model.SharedFromPost.AuthorName" />
+                    }
+                    else
+                    {
+                        <span>@Model.SharedFromPost.AuthorName[0]</span>
+                    }
+                </div>
+                <div>
+                    <strong>@Model.SharedFromPost.AuthorName</strong>
+                    <span class="post-time" data-time="@Model.SharedFromPost.CreatedAt.ToString("o")">
+                        @Model.SharedFromPost.CreatedAt.ToString("MMM dd, yyyy")
+                    </span>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.SharedFromPost.Content))
+            {
+                <div class="post-content">@Model.SharedFromPost.Content</div>
+            }
+            @if (!string.IsNullOrEmpty(Model.SharedFromPost.ImagePath))
+            {
+                <img src="~/uploads/post-images/@Model.SharedFromPost.ImagePath"
+                     class="post-image" alt="Shared post image" />
+            }
+        </div>
+    }
+
+    <!-- Reaction & Comment Counts -->
+    <div class="post-stats">
+        <div class="reaction-stats" id="reactionStats_@Model.Id">
+            @if (Model.TotalReactions > 0)
+            {
+                <span class="reaction-preview">
+                    @foreach (var r in Model.ReactionSummary.Take(3))
+                    {
+                        <span>@r.Emoji</span>
+                    }
+                </span>
+                <span class="reaction-count" id="reactionCount_@Model.Id">
+                    @Model.TotalReactions
+                </span>
+            }
+        </div>
+        <div class="post-stats-right">
+            <span class="comment-stat" onclick="toggleComments(@Model.Id)">
+                <span id="commentCount_@Model.Id">@Model.TotalComments</span> comments
+            </span>
+            <span class="share-stat">@Model.ShareCount shares</span>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="post-actions">
+        <!-- Reaction Button -->
+        <div class="reaction-wrap" id="reactionWrap_@Model.Id">
+            <button class="action-btn @(hasReacted ? "reacted" : "")"
+                    id="reactBtn_@Model.Id"
+                    onclick="toggleReaction(@Model.Id, '@Model.CurrentUserReaction')"
+                    onmouseenter="showReactionPicker(@Model.Id)"
+                    data-reaction="@Model.CurrentUserReaction">
+                <span id="reactBtnEmoji_@Model.Id">@currentReactionEmoji</span>
+                <span id="reactBtnLabel_@Model.Id">@(Model.CurrentUserReaction ?? "Like")</span>
+            </button>
+
+            <!-- Reaction Picker -->
+            <div class="reaction-picker" id="reactionPicker_@Model.Id"
+                 onmouseenter="keepPicker(@Model.Id)"
+                 onmouseleave="hidePicker(@Model.Id)">
+                @foreach (var reaction in reactionEmojis)
+                {
+                    <button class="reaction-option"
+                            onclick="react(@Model.Id, '@reaction.Key')"
+                            title="@reaction.Key">
+                        @reaction.Value
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Comment Button -->
+        <button class="action-btn" onclick="toggleComments(@Model.Id)">
+            💬 Comment
+        </button>
+
+        <!-- Share Button -->
+        <form asp-controller="Post" asp-action="Share" method="post" style="display:inline">
+            <input type="hidden" name="postId" value="@Model.Id" />
+            <button type="submit" class="action-btn"
+                    onclick="return confirm('Share this post?')">
+                🔁 Share
+            </button>
+        </form>
+    </div>
+
+    <!-- Comment Section -->
+    <div class="comment-section" id="commentSection_@Model.Id" style="display:none">
+        @await Html.PartialAsync("_CommentSection", Model)
+    </div>
+</div>

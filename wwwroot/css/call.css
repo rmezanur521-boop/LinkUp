@@ -1,0 +1,801 @@
+﻿*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --call-bg: #1a1a2e;
+    --call-surface: #16213e;
+    --call-card: #0f3460;
+    --call-accent: #667eea;
+    --call-danger: #ef4444;
+    --call-success: #22c55e;
+    --call-text: #ffffff;
+    --call-text-dim: rgba(255,255,255,0.6);
+    --call-radius: 16px;
+}
+
+body.call-body {
+    background: var(--call-bg);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    color: var(--call-text);
+}
+
+/* ── Call Container ── */
+.call-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--call-bg);
+    overflow: hidden;
+}
+
+/* ── Video Area ── */
+.video-area {
+    flex: 1;
+    position: relative;
+    background: #000;
+    display: none;
+}
+
+.remote-video-wrap {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--call-surface);
+}
+
+#remoteVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.remote-avatar-fallback {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: var(--call-surface);
+}
+
+    .remote-avatar-fallback img {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--call-accent);
+    }
+
+    .remote-avatar-fallback p {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--call-text);
+    }
+
+.remote-muted-badge {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.6);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ── Local Video (PiP) ── */
+.local-video-wrap {
+    position: absolute;
+    bottom: 100px;
+    right: 16px;
+    width: 140px;
+    height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 3px solid var(--call-accent);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    background: var(--call-surface);
+    cursor: move;
+    z-index: 10;
+}
+
+#localVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+.local-avatar-fallback {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--call-card);
+}
+
+    .local-avatar-fallback img {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+/* ── Call Info Bar ── */
+.call-info-bar {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 5;
+}
+
+.call-friend-name {
+    font-size: 18px;
+    font-weight: 700;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.call-timer {
+    font-size: 14px;
+    color: var(--call-text-dim);
+    font-weight: 500;
+}
+
+/* ── Pre-call Area ── */
+.pre-call-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--call-bg);
+}
+
+.pre-call-card {
+    text-align: center;
+    padding: 40px 32px;
+    background: var(--call-surface);
+    border-radius: 24px;
+    width: 360px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.pre-call-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--call-accent), #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    overflow: hidden;
+    border: 3px solid var(--call-accent);
+}
+
+    .pre-call-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.pre-call-card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.pre-call-sub {
+    color: var(--call-text-dim);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.pre-call-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.btn-start-call {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .btn-start-call:hover {
+        opacity: 0.85;
+        transform: translateY(-2px);
+    }
+
+    .btn-start-call:active {
+        transform: translateY(0);
+    }
+
+    .btn-start-call.video {
+        background: linear-gradient(135deg, var(--call-accent), #764ba2);
+        color: white;
+    }
+
+    .btn-start-call.audio {
+        background: var(--call-success);
+        color: white;
+    }
+
+.btn-back-link {
+    color: var(--call-text-dim);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+}
+
+    .btn-back-link:hover {
+        color: var(--call-text);
+    }
+
+/* ── Incoming Call Overlay ── */
+.incoming-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+}
+
+.incoming-card {
+    text-align: center;
+    padding: 40px 32px;
+    background: var(--call-surface);
+    border-radius: 24px;
+    width: 320px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: popIn 0.3s ease;
+}
+
+.incoming-overlay.ringing .incoming-card {
+    animation: popIn 0.3s ease, ringPulse 1s infinite;
+}
+
+@keyframes ringPulse {
+    0%, 100% {
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    50% {
+        box-shadow: 0 20px 60px rgba(102,126,234,0.4), 0 0 0 8px rgba(102,126,234,0.15);
+    }
+}
+
+.incoming-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--call-accent), #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    overflow: hidden;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+    .incoming-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.incoming-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.incoming-type {
+    color: var(--call-text-dim);
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.incoming-sub {
+    color: var(--call-text-dim);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.incoming-actions {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+}
+
+.btn-call-accept, .btn-call-reject {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 24px;
+    gap: 3px;
+    transition: transform 0.15s, opacity 0.15s;
+}
+
+    .btn-call-accept small, .btn-call-reject small {
+        font-size: 10px;
+        font-weight: 600;
+        color: white;
+    }
+
+.btn-call-accept {
+    background: var(--call-success);
+    box-shadow: 0 4px 16px rgba(34,197,94,0.4);
+    animation: pulse 1.5s infinite;
+}
+
+.btn-call-reject {
+    background: var(--call-danger);
+    box-shadow: 0 4px 16px rgba(239,68,68,0.4);
+}
+
+    .btn-call-accept:hover, .btn-call-reject:hover {
+        transform: scale(1.1);
+    }
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 4px 16px rgba(34,197,94,0.4);
+    }
+
+    50% {
+        box-shadow: 0 4px 24px rgba(34,197,94,0.8);
+    }
+}
+
+/* ── Calling Overlay ── */
+.calling-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--call-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.calling-card {
+    text-align: center;
+    padding: 40px 32px;
+}
+
+.calling-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--call-accent), #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    overflow: hidden;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+    .calling-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .calling-avatar.pulse {
+        animation: callingPulse 1.5s infinite;
+    }
+
+@keyframes callingPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(102,126,234,0.4);
+    }
+
+    50% {
+        box-shadow: 0 0 0 20px rgba(102,126,234,0);
+    }
+}
+
+.calling-card h3 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.calling-status {
+    color: var(--call-text-dim);
+    font-size: 15px;
+    margin-bottom: 24px;
+    animation: blink 1.5s infinite;
+}
+
+@keyframes blink {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+.btn-call-end-sm {
+    padding: 12px 28px;
+    background: var(--call-danger);
+    color: white;
+    border: none;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+    .btn-call-end-sm:hover {
+        opacity: 0.85;
+    }
+
+/* ── Call Controls ── */
+.call-controls {
+    height: 80px;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-shrink: 0;
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.ctrl-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.1s;
+}
+
+    .ctrl-btn:hover {
+        background: rgba(255,255,255,0.22);
+        transform: scale(1.05);
+    }
+
+    .ctrl-btn:active {
+        transform: scale(0.95);
+    }
+
+    .ctrl-btn.active {
+        background: rgba(255,255,255,0.25);
+    }
+
+        .ctrl-btn.active span {
+            filter: grayscale(1) opacity(0.7);
+        }
+
+    .ctrl-btn.end {
+        background: var(--call-danger);
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+        box-shadow: 0 4px 16px rgba(239,68,68,0.4);
+    }
+
+        .ctrl-btn.end:hover {
+            background: #dc2626;
+        }
+
+/* ── Group Call Layout ── */
+.group-call-container {
+    background: var(--call-bg);
+}
+
+.group-call-header {
+    height: 60px;
+    background: var(--call-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.group-call-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+    .group-call-title h3 {
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+.group-call-icon {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.group-call-icon-lg {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 auto 20px;
+}
+
+.participant-count {
+    font-size: 13px;
+    color: var(--call-text-dim);
+}
+
+/* ── Participants Grid ── */
+.participants-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 4px;
+    padding: 4px;
+    background: #000;
+    overflow: auto;
+    align-content: start;
+}
+
+.participant-tile {
+    position: relative;
+    aspect-ratio: 16/9;
+    background: var(--call-surface);
+    border-radius: 8px;
+    overflow: hidden;
+    min-height: 160px;
+}
+
+.participant-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: block;
+}
+
+.participant-video-off {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--call-card);
+}
+
+.participant-avatar-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.participant-info {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(0,0,0,0.6);
+    padding: 4px 10px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.participant-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+}
+
+.participant-mute-icon {
+    font-size: 12px;
+}
+
+/* ── Group Pre-call ── */
+.group-pre-call {
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--call-bg);
+    z-index: 10;
+}
+
+/* ── Avatar Initials ── */
+.avatar-initials {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--call-accent), #764ba2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+}
+
+    .avatar-initials.sm {
+        width: 50px;
+        height: 50px;
+        font-size: 16px;
+    }
+
+    .avatar-initials.lg {
+        width: 100px;
+        height: 100px;
+        font-size: 36px;
+        margin: 0 auto;
+    }
+
+/* ── Call Message Toast ── */
+.call-message {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 200;
+    animation: fadeOut 3s forwards;
+}
+
+    .call-message.info {
+        background: rgba(0,0,0,0.7);
+        color: white;
+    }
+
+    .call-message.error {
+        background: var(--call-danger);
+        color: white;
+    }
+
+/* ── Group Avatar Call ── */
+.group-avatar-call {
+    background: linear-gradient(135deg, #f093fb, #f5576c) !important;
+    font-size: 28px !important;
+}
+
+/* ── Animations ── */
+@keyframes popIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    0%, 70% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .local-video-wrap {
+        width: 100px;
+        height: 140px;
+        bottom: 90px;
+        right: 10px;
+    }
+
+    .pre-call-card {
+        width: 320px;
+        padding: 30px 20px;
+    }
+
+    .participants-grid {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .participant-tile {
+        min-height: 120px;
+    }
+
+    .call-controls {
+        gap: 10px;
+    }
+
+    .ctrl-btn {
+        width: 46px;
+        height: 46px;
+        font-size: 20px;
+    }
+
+        .ctrl-btn.end {
+            width: 54px;
+            height: 54px;
+        }
+}

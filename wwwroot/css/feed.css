@@ -1,0 +1,852 @@
+﻿/* ── Feed Layout ── */
+.feed-layout {
+    max-width: 680px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+}
+
+.feed-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* ── Create Post Fix ── */
+.create-post-divider {
+    border-top: 1px solid var(--border);
+    margin: 10px 0 0;
+}
+
+.create-post-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0 0;
+}
+
+.post-attach-options {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-attach {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.2s;
+    border: none;
+    user-select: none;
+}
+
+    .btn-attach:hover {
+        background: var(--border);
+    }
+
+.btn-post {
+    padding: 9px 28px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+}
+
+    .btn-post:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+    }
+
+    .btn-post:active {
+        transform: translateY(0);
+    }
+
+/* Make textarea expand properly */
+.create-post-input {
+    flex: 1;
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 10px 16px;
+    font-size: 14px;
+    resize: none;
+    outline: none;
+    font-family: inherit;
+    background: var(--bg);
+    transition: border-color 0.2s, background 0.2s;
+    min-height: 44px;
+    line-height: 1.5;
+}
+
+    .create-post-input:focus {
+        border-color: var(--primary);
+        background: white;
+    }
+
+/* ── Post Card ── */
+.post-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: visible;
+    transition: box-shadow 0.2s;
+}
+
+    .post-card:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+.post-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 14px 16px 8px;
+}
+
+.post-author-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.post-author-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+    .post-author-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .post-author-avatar.sm {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+.post-author-info strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.post-time {
+    font-size: 12px;
+    color: var(--text-light);
+}
+
+.post-edited-badge {
+    font-size: 11px;
+    color: var(--text-light);
+}
+
+.post-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-add-friend-sm {
+    padding: 5px 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+    .btn-add-friend-sm:hover {
+        opacity: 0.85;
+    }
+
+.badge-request-sent {
+    padding: 5px 10px;
+    background: #fef3c7;
+    color: #d97706;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-friends-sm {
+    padding: 5px 10px;
+    background: #dcfce7;
+    color: #16a34a;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ── Post Options Dropdown ── */
+.post-options {
+    position: relative;
+}
+
+.btn-options {
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+}
+
+    .btn-options:hover {
+        background: var(--bg);
+    }
+
+.options-dropdown {
+    position: absolute;
+    top: 36px;
+    right: 0;
+    background: var(--white);
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    min-width: 160px;
+    z-index: 50;
+    overflow: hidden;
+    display: none;
+}
+
+    .options-dropdown.open {
+        display: block;
+    }
+
+.option-item {
+    display: block;
+    width: 100%;
+    padding: 11px 16px;
+    text-align: left;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+    .option-item:hover {
+        background: var(--bg);
+    }
+
+    .option-item.danger {
+        color: #ef4444;
+    }
+
+        .option-item.danger:hover {
+            background: #fff0f0;
+        }
+
+/* ── Shared Post ── */
+.shared-indicator {
+    padding: 4px 16px 8px;
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+.shared-post-embed {
+    margin: 0 16px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--bg);
+}
+
+.shared-post-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+/* ── Post Content ── */
+.post-content {
+    padding: 4px 16px 12px;
+    font-size: 15px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ── Post Image ── */
+.post-image-wrap {
+    overflow: hidden;
+    max-height: 500px;
+    background: #000;
+}
+
+.post-image {
+    width: 100%;
+    display: block;
+    max-height: 500px;
+    object-fit: cover;
+}
+
+/* ── Post Stats ── */
+.post-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+.reaction-stats {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.reaction-preview {
+    letter-spacing: -3px;
+}
+
+.reaction-count {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-left: 6px;
+}
+
+.post-stats-right {
+    display: flex;
+    gap: 12px;
+}
+
+.comment-stat {
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+    .comment-stat:hover {
+        color: var(--primary);
+    }
+
+/* ── Post Actions ── */
+.post-actions {
+    display: flex;
+    padding: 4px 8px;
+    gap: 4px;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 8px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, color 0.15s;
+}
+
+    .action-btn:hover {
+        background: var(--bg);
+        color: var(--text);
+    }
+
+    .action-btn.reacted {
+        color: var(--primary);
+    }
+
+/* ── Reaction Picker ── */
+.reaction-wrap {
+    flex: 1;
+    position: relative;
+}
+
+.reaction-picker {
+    position: absolute;
+    bottom: 48px;
+    left: 0;
+    background: var(--white);
+    border-radius: 40px;
+    padding: 8px 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px) scale(0.9);
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+}
+
+    .reaction-picker.visible {
+        opacity: 1;
+        pointer-events: all;
+        transform: translateY(0) scale(1);
+    }
+
+.reaction-option {
+    font-size: 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 50%;
+    transition: transform 0.15s;
+    line-height: 1;
+}
+
+    .reaction-option:hover {
+        transform: scale(1.4) translateY(-4px);
+    }
+
+/* ── Comment Section ── */
+.comment-section {
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    background: #fafbfc;
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.comment-input-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.comment-input-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+    .comment-input-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.comment-input-box {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    background: var(--bg);
+    border-radius: 20px;
+    border: 2px solid transparent;
+    padding: 6px 8px 6px 14px;
+    transition: border-color 0.2s;
+}
+
+    .comment-input-box:focus-within {
+        border-color: var(--primary);
+        background: white;
+    }
+
+.comment-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    resize: none;
+    font-family: inherit;
+    line-height: 1.4;
+    max-height: 80px;
+}
+
+    .comment-input.sm {
+        font-size: 13px;
+        padding: 6px 10px;
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        width: 100%;
+        background: white;
+    }
+
+    .comment-input.edit-inline {
+        width: 100%;
+        font-size: 13px;
+        border: 2px solid var(--primary);
+        border-radius: 8px;
+        padding: 6px 10px;
+        background: white;
+    }
+
+.comment-send-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--primary);
+    padding: 4px;
+    transition: transform 0.15s;
+    flex-shrink: 0;
+}
+
+    .comment-send-btn:hover {
+        transform: scale(1.15);
+    }
+
+    .comment-send-btn.sm {
+        font-size: 14px;
+    }
+
+/* ── Comments List ── */
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comment-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.reply-item {
+    margin-left: 36px;
+}
+
+.comment-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+    .comment-avatar.sm {
+        width: 26px;
+        height: 26px;
+        font-size: 10px;
+    }
+
+    .comment-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.comment-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.comment-bubble {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 8px 12px;
+    display: inline-block;
+    max-width: 100%;
+    word-break: break-word;
+}
+
+.comment-author {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+    margin-bottom: 2px;
+}
+
+    .comment-author:hover {
+        color: var(--primary);
+    }
+
+.comment-text {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.comment-edited {
+    font-size: 11px;
+    color: var(--text-light);
+    font-style: italic;
+}
+
+.comment-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 4px;
+    flex-wrap: wrap;
+}
+
+.comment-time {
+    font-size: 11px;
+    color: var(--text-light);
+}
+
+.comment-action-link {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-light);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.15s;
+}
+
+    .comment-action-link:hover {
+        color: var(--primary);
+    }
+
+    .comment-action-link.danger:hover {
+        color: #ef4444;
+    }
+
+.view-replies-btn {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 3px 0;
+    transition: opacity 0.15s;
+}
+
+    .view-replies-btn:hover {
+        opacity: 0.75;
+    }
+
+.reply-input-wrap {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    margin-top: 6px;
+}
+
+.replies-list {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* ── Profile Layout ── */
+.profile-layout {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 24px;
+    margin: 14px 0 8px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--bg);
+    min-width: 80px;
+}
+
+    .stat-item.clickable {
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+        .stat-item.clickable:hover {
+            background: var(--border);
+        }
+
+.stat-number {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-light);
+    font-weight: 600;
+}
+
+.posts-heading {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 4px 0 8px;
+    border-bottom: 2px solid var(--primary);
+    display: inline-block;
+    margin-bottom: 4px;
+}
+
+.btn-unfriend {
+    padding: 7px 16px;
+    background: #f1f1f1;
+    color: #666;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.2s;
+}
+
+    .btn-unfriend:hover {
+        background: #ffd6d6;
+        color: #ef4444;
+    }
+
+.btn-unfriend-sm {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 5px 12px;
+    background: #f1f1f1;
+    color: #666;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.2s;
+}
+
+    .btn-unfriend-sm:hover {
+        background: #ffd6d6;
+        color: #ef4444;
+    }
+
+/* ── Empty Feed ── */
+.empty-feed {
+    text-align: center;
+    padding: 60px 24px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+    .empty-feed span {
+        font-size: 52px;
+        display: block;
+        margin-bottom: 14px;
+    }
+
+    .empty-feed h3 {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .empty-feed p {
+        color: var(--text-light);
+        margin-bottom: 20px;
+    }
+
+/* ── Edit Post Page ── */
+.edit-post-page {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.existing-image-wrap {
+    margin-bottom: 16px;
+}
+
+.existing-image {
+    max-width: 100%;
+    border-radius: 10px;
+    max-height: 300px;
+    object-fit: cover;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.remove-image-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #ef4444;
+}
+
+/* ── Toast ── */
+.toast-error {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #ef4444;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 9999;
+    animation: fadeOut 3s forwards;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .feed-layout {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .reaction-picker {
+        left: -10px;
+    }
+}

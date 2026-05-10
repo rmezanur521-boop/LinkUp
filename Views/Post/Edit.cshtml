@@ -1,0 +1,63 @@
+﻿@model LinkUp.Models.ViewModels.EditPostViewModel
+@{
+    ViewData["Title"] = "Edit Post";
+}
+
+<div class="edit-post-page">
+    <div class="section-card">
+        <h2 class="edit-title">Edit Post</h2>
+
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <textarea asp-for="Content" class="form-input form-textarea"
+                          rows="5" placeholder="What's on your mind?"></textarea>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.ExistingImagePath))
+            {
+                <div class="existing-image-wrap">
+                    <img src="~/uploads/post-images/@Model.ExistingImagePath"
+                         class="existing-image" alt="Current image" />
+                    <label class="remove-image-check">
+                        <input asp-for="RemoveImage" type="checkbox" />
+                        Remove image
+                    </label>
+                </div>
+            }
+
+            <div class="form-group">
+                <label class="btn-attach" for="ImageFile">
+                    🖼️ Change Photo
+                </label>
+                <input asp-for="ImageFile" type="file"
+                       id="ImageFile" accept="image/*"
+                       style="display:none"
+                       onchange="previewEdit(this)" />
+                <div id="editImagePreview" style="margin-top:10px"></div>
+            </div>
+
+            <div class="edit-actions">
+                <button type="submit" class="btn-save">Save Changes</button>
+                <a asp-action="Feed" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewEdit(input) {
+            const preview = document.getElementById('editImagePreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.innerHTML = `<img src="${e.target.result}"
+                        style="max-width:100%;border-radius:10px;margin-top:8px" />`;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}
